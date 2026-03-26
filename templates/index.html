@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Minitienda</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<h1>Usuarios</h1>
+
+<form id="formUsuario">
+    <input type="text" id="nombre" placeholder="Nombre" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="text" id="password" placeholder="Password" required>
+    <input type="text" id="direccion" placeholder="Dirección">
+    <button type="submit">Crear Usuario</button>
+</form>
+
+<h2>Lista de usuarios</h2>
+<ul id="listaUsuarios"></ul>
+
+<hr>
+
+<h1>Productos</h1>
+
+<form id="formProducto">
+    <input type="number" id="precio" placeholder="Precio" required>
+    <input type="text" id="numero_producto" placeholder="Código" required>
+    <input type="text" id="descripcion_producto" placeholder="Descripción">
+    <input type="number" id="categoria_id" placeholder="Categoría ID">
+    <input type="number" id="stock" placeholder="Stock">
+    <button type="submit">Crear Producto</button>
+</form>
+
+<h2>Lista de productos</h2>
+<ul id="listaProductos"></ul>
+
+<script>
+
+document.getElementById("formUsuario").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+        nombre: document.getElementById("nombre").value,
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value,
+        direccion: document.getElementById("direccion").value
+    };
+
+    await fetch("/usuarios", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    });
+
+    cargarUsuarios();
+});
+
+async function cargarUsuarios() {
+    const res = await fetch("/usuarios");
+    const usuarios = await res.json();
+
+    const lista = document.getElementById("listaUsuarios");
+    lista.innerHTML = "";
+
+    usuarios.forEach(u => {
+        const li = document.createElement("li");
+        li.textContent = `${u.nombre} - ${u.email}`;
+        lista.appendChild(li);
+    });
+}
+
+document.getElementById("formProducto").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+        precio: document.getElementById("precio").value,
+        numero_producto: document.getElementById("numero_producto").value,
+        descripcion_producto: document.getElementById("descripcion_producto").value,
+        categoria_id: document.getElementById("categoria_id").value,
+        stock: document.getElementById("stock").value
+    };
+
+    await fetch("/productos", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    });
+
+    cargarProductos();
+});
+
+async function cargarProductos() {
+    const res = await fetch("/productos");
+    const productos = await res.json();
+
+    const lista = document.getElementById("listaProductos");
+    lista.innerHTML = "";
+
+    productos.forEach(p => {
+        const li = document.createElement("li");
+        li.textContent = `${p.numero_producto} - ${p.precio}€ (Stock: ${p.stock})`;
+        lista.appendChild(li);
+    });
+}
+
+cargarUsuarios();
+cargarProductos();
+</script>
+
+</body>
+</html>
